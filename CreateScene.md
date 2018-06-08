@@ -55,6 +55,7 @@ class SceneBase : public Scene
 {
 public:
     virtual void updateLayer() = 0;
+    virtual void updateScene() = 0;
 };
 ```
 
@@ -85,4 +86,33 @@ void SceneLoginAndRegister::updateLayer()
 ```
 
 **注：`updateLayer`也可以考虑传参，使用参数来存储一些状态，不过暂时没有一个好的方案，如果有建议可以提出。**
+
+## Scene场景切换
+
+当Layer触发场景切换的动作时，会通知场景，并调用场景类的`updateScene`方法。
+
+在`SceneBase`中有声明纯虚函数`updateScene`：
+
+```cpp
+class SceneBase : public Scene
+{
+public:
+    virtual void updateLayer() = 0;
+    virtual void updateScene() = 0;
+};
+```
+
+该方法必须在自定义Scene场景类中实现，用于场景切换。
+
+```cpp
+void SceneLoginAndRegister::updateScene()
+{
+    if (layerLogin->getActive())
+    {
+        Director::getInstance()->replaceScene(SceneMenu::createScene());
+    }
+}
+```
+
+**注：`updateScene`也可以考虑传参，使用参数来存储一些状态，不过暂时没有一个好的方案，如果有建议可以提出。**
 

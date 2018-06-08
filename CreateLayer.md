@@ -61,7 +61,8 @@ private:
     bool visible;
 
 protected:
-    void updateLayer();
+    virtual void updateLayer() final;
+    virtual void updateScene() final;
 };
 ```
 
@@ -96,7 +97,10 @@ Layer是属于模块化的层，其本身不应该能够控制别的层，如果
 void LayerBase::updateLayer()
 {
     auto scene = (SceneBase*) this->getParent();
-    scene->updateLayer();
+    if (scene != nullptr)
+    {
+        scene->updateLayer();
+    }
 }
 ```
 
@@ -137,4 +141,30 @@ void SceneLoginAndRegister::updateLayer()
 ```
 
 **注：`updateLayer`也可以考虑传参，使用参数来存储一些状态，不过暂时没有一个好的方案，如果有建议可以提出。**
+
+## Scene场景切换
+
+Layer通过`updateScene`方法来通知所属的Scene场景需要执行切换场景的动作。`LayerBase`的`updateScene`会调用所属场景的`updateScene`方法。
+
+```cpp
+void LayerBase::updateScene()
+{
+    auto scene = (SceneBase*) this->getParent();
+    if (scene != nullptr)
+    {
+        scene->updateScene();
+    }
+}
+```
+
+而当我们需要执行场景切换的时候， Layer要做的只是通知Scene，具体场景切换应该交给Scene负责。
+
+```cpp
+void LayerLogin::loginEvent(Ref* pSender)
+{
+    this->updateScene();
+}
+```
+
+**注：`updateScene`也可以考虑传参，使用参数来存储一些状态，不过暂时没有一个好的方案，如果有建议可以提出。**
 
